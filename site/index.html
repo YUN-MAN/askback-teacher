@@ -1,0 +1,254 @@
+<title>AskBack Motion Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: lesson player first (video + case card), then one narrow reading column; tables scroll on their own. */
+:root {
+  --paper: #f5f6f8;
+  --sheet: #ffffff;
+  --ink: #18233a;
+  --muted: #5b6577;
+  --rule: #dde1e8;
+  --accent: #0e7c74;
+  --accent-soft: #e2f3f1;
+  --chalk: #e2ee7a;
+  --warn: #c2410c;
+  --code-bg: #eef1f5;
+  --display: "Bricolage Grotesque", "Noto Sans TC", system-ui, sans-serif;
+  --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f141d; --sheet: #161d29; --ink: #e7ebf2; --muted: #9aa5b8; --rule: #283245;
+    --accent: #45c3b6; --accent-soft: #15302f; --chalk: #8a9433; --warn: #fb923c; --code-bg: #1c2433;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f141d; --sheet: #161d29; --ink: #e7ebf2; --muted: #9aa5b8; --rule: #283245;
+  --accent: #45c3b6; --accent-soft: #15302f; --chalk: #8a9433; --warn: #fb923c; --code-bg: #1c2433;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.75; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; padding-block: 24px 72px; }
+h1, h2, h3 { font-family: var(--body); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(1.7rem, 3.8vw, 2.5rem); font-weight: 900; letter-spacing: 0.01em; }
+h2 { font-size: 1.5rem; font-weight: 900; margin-block: 0 12px; }
+h3 { font-size: 1.1rem; font-weight: 700; margin-block: 18px 6px; }
+p { margin: 0 0 10px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+mark { background: linear-gradient(transparent 58%, var(--chalk) 58%); color: inherit; padding: 0 2px; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+
+header { display: grid; gap: 6px; margin-bottom: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 14px 14px; }
+.tab { font: 700 15px/1 var(--body); border: 1.5px solid var(--rule); background: var(--sheet); color: var(--ink);
+  border-radius: 999px; padding: 10px 16px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.tab .id { font-family: var(--mono); color: var(--muted); font-weight: 500; }
+.tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.tab[aria-selected="true"] .id { color: var(--accent); }
+.tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.player { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.screen { background: #000; border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; }
+.screen video { width: 100%; height: 100%; display: block; }
+.brief { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 16px 20px; min-width: 0; }
+.brief h3 { margin-top: 4px; }
+.q { font-size: 15.5px; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin-block: 8px 12px; }
+.brief dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 10px; font-size: 14.5px; }
+.brief dt { color: var(--muted); }
+.brief dd { margin: 0; }
+.idea { font-size: 15px; background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { font: 500 12.5px/1 var(--body); padding: 6px 9px; border-radius: 6px; background: var(--code-bg); color: var(--ink); }
+.chip.ok { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+section { margin-top: 48px; }
+.col { max-width: 46em; }
+.wide { overflow-x: auto; margin-block: 10px 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 600px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 13px; font-weight: 700; color: var(--muted); }
+.yes { color: var(--accent); font-weight: 700; }
+.no { color: var(--warn); font-weight: 700; }
+pre.mermaid { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; text-align: center; overflow-x: auto; }
+ol.steps { padding-left: 1.4em; margin: 0; display: grid; gap: 6px; }
+.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+.rule { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.rule b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+.rule p { font-size: 15px; color: var(--muted); margin: 0; }
+footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13.5px; }
+@media (max-width: 820px) { .player, .rules { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">AskBack · AI 老師 · 均一版</div>
+    <h1>學生卡住的那一秒，一分鐘的動畫接手解釋。</h1>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="三支示範影片">
+    <button class="tab" role="tab" id="tab-V11" aria-selected="true" aria-controls="player" data-id="V11"><span class="id">V11</span>國中數學・根號</button>
+    <button class="tab" role="tab" id="tab-V19" aria-selected="false" aria-controls="player" data-id="V19"><span class="id">V19</span>高中物理・冷次定律</button>
+    <button class="tab" role="tab" id="tab-V01" aria-selected="false" aria-controls="player" data-id="V01"><span class="id">V01</span>國小自然・昆蟲</button>
+  </div>
+
+  <div class="player" id="player" role="tabpanel">
+    <div class="screen"><video id="vid" controls preload="auto" playsinline poster="V11.jpg" src="V11.mp4"></video></div>
+    <aside class="brief" id="brief" aria-live="polite"></aside>
+  </div>
+
+  <section class="col">
+    <div class="eyebrow">做什麼</div>
+    <h2>這個系統做什麼</h2>
+    <p>系統讀一段教學影片和一個學生問題。影片只到學生發問的那一秒。</p>
+    <p>系統做一支 30–90 秒的補充影片。影片用原片的教法，解開學生的誤解，最後帶回原片。</p>
+    <p>每一個畫面都標示 <mark>AI 生成教學示範，非原講者本人</mark>。</p>
+  </section>
+
+  <section>
+    <div class="col">
+      <div class="eyebrow">流程</div>
+      <h2>做一支影片的 6 個步驟</h2>
+      <ol class="steps">
+        <li><b>看影片。</b><code>look.py</code> 擷取 8 張畫面。沒有字幕時，用 Whisper 在 GPU 上聽寫。</li>
+        <li><b>找誤解。</b>AI 代理（Claude Code 或 Codex）找出學生想錯的地方。</li>
+        <li><b>寫旁白。</b>代理把解釋切成 7–10 個短句（「段落」）。一句只講一件事。</li>
+        <li><b>配語音。</b><code>tts.py</code> 用本機 GPU 上的 BreezyVoice（台灣口音）念出每個段落。每句念 3–4 次，用 Whisper 選最清楚的一次。</li>
+        <li><b>做動畫。</b>代理寫一個 Remotion 場景。Remotion 把場景算成 MP4。</li>
+        <li><b>檢查。</b><code>check.py</code> 檢查長度、聲音和畫面。不合格就停止。</li>
+      </ol>
+    </div>
+    <div class="wide">
+<pre class="mermaid">
+flowchart LR
+  A["輸入<br/>影片前段・字幕・問題"] --> B["1 看影片<br/>畫面＋逐字稿"]
+  B --> C{{"2 AI 代理<br/>找誤解・選風格"}}
+  C --> D["3 旁白<br/>7–10 個段落"]
+  C --> E["5 動畫場景<br/>Remotion"]
+  D --> F["4 語音<br/>每段一個音檔"]
+  F --> G["算成影片<br/>1280×720・30 fps"]
+  E --> G
+  G --> H["6 檢查"]
+  H --> I["answer.mp4"]
+</pre>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="eyebrow">動畫</div>
+    <h2>動畫的 3 個規則</h2>
+    <div class="rules">
+      <div class="rule"><b>1. 先有聲音，再有畫面</b><p>每個段落先念成音檔。音檔的長度決定畫面的時間。</p></div>
+      <div class="rule"><b>2. 畫面跟著段落走</b><p>每個動作綁在一個段落上，例如「第 3 段的一半」。語音變快或變慢，畫面也跟著動。</p></div>
+      <div class="rule"><b>3. 把抽象的東西變成看得到</b><p>根號變成正方形的邊。磁通量變成可以數的箭頭。昆蟲的身體拆成三塊。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="col">
+      <div class="eyebrow">三支影片</div>
+      <h2>每支影片怎麼把概念變簡單</h2>
+    </div>
+    <div class="wide">
+      <table>
+        <thead><tr><th>影片</th><th>學生想錯什麼</th><th>動畫怎麼解釋</th><th>原片風格</th></tr></thead>
+        <tbody>
+          <tr><td><b>V11</b> 國中數學</td><td>以為 √18＋√450＝√468</td><td>√9 是面積 9 的正方形的邊。兩條邊接起來是 7，合併的正方形邊長只有 5。再把 √2 當成蘋果來數。</td><td>黑板手寫</td></tr>
+          <tr><td><b>V19</b> 高中物理</td><td>以為感應磁場永遠和磁鐵相反</td><td>數穿過線圈的箭頭。箭頭變多，線圈做反方向箭頭。箭頭變少，線圈做同方向箭頭。</td><td>插畫圖卡</td></tr>
+          <tr><td><b>V01</b> 國小自然</td><td>以為「小小的、會爬」就是昆蟲</td><td>把螞蟻拆成頭、胸、腹三塊。6 隻腳都長在胸。蜘蛛只有兩塊、8 隻腳。</td><td>角色動畫</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="eyebrow">規定</div>
+    <h2>規定由程式檢查</h2>
+    <div class="wide">
+      <table>
+        <thead><tr><th>規定</th><th>怎麼檢查</th></tr></thead>
+        <tbody>
+          <tr><td>長度 30–90 秒</td><td><code>tts.py</code> 和 <code>check.py</code> 各量一次</td></tr>
+          <tr><td>有畫面和語音</td><td><code>check.py</code> 檢查音軌和音量</td></tr>
+          <tr><td>標示 AI 生成</td><td>每個畫面的右上角都有標示，不能關掉</td></tr>
+          <tr><td>只用提問前的內容</td><td>系統只讀 <code>prefix</code> 檔案</td></tr>
+          <tr><td>不模仿原講者</td><td>使用模型內建的示範聲音（Apache-2.0），不是原講者</td></tr>
+          <tr><td>念得正確</td><td>每句語音用 Whisper 聽寫一次，念錯就重錄</td></tr>
+          <tr><td>可以拖動時間軸</td><td>每 1 秒一個關鍵影格，影片索引放在檔案開頭</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="col">
+      <div class="eyebrow">工具</div>
+      <h2>為什麼選 Remotion</h2>
+    </div>
+    <div class="wide">
+      <table>
+        <thead><tr><th>工具</th><th>結果</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td><b>Remotion</b></td><td class="yes">採用</td><td>用 React 寫動畫，指令列直接輸出 MP4。中文字型正常。個人使用免費。</td></tr>
+          <tr><td>Manim</td><td>備用</td><td>適合數學，但中文要另外設定，速度較慢。</td></tr>
+          <tr><td>Motion Canvas</td><td class="no">不用</td><td>要開編輯器才能輸出。</td></tr>
+          <tr><td><b>BreezyVoice</b></td><td class="yes">採用</td><td>聯發科開源的台灣口音語音。在本機 GPU 執行，比 edge-tts 更像真人。</td></tr>
+          <tr><td>Higgsfield</td><td class="no">不用</td><td>要付費金鑰，而且畫不出正確的中文字。</td></tr>
+          <tr><td>Wan、LTX 影片模型</td><td class="no">不用</td><td>畫不出正確的中文字和算式。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    原始教材：均一教育平台 Junyi Academy，CC BY-NC-SA 3.0 TW。影片是 AI 生成的教學示範，不是原講者本人，均一平台沒有背書。學生提問是作業設計的假想題目。<br>原始碼與完整流程：<a href="https://github.com/Jimmynycu/askback-skill">github.com/Jimmynycu/askback-skill</a>
+  </footer>
+</div>
+
+<script>
+const CASES = {
+  V11: {
+    title: "√18＋√450 可以寫成 √468 嗎？", grade: "九年級・數學", style: "電子黑板手寫", len: "65 秒",
+    q: "算到 √18 加 √450，我可以直接把根號裡面的數字加起來，寫成 √468 嗎？",
+    idea: "把 √9 想成正方形的邊。兩條邊接起來是 3＋4＝7，但合併的正方形邊長只有 5。所以根號不能直接相加。"
+  },
+  V19: {
+    title: "感應磁場一定和磁鐵相反嗎？", grade: "十二年級・物理", style: "插畫動態圖卡", len: "61 秒",
+    q: "冷次定律說線圈會抵抗變化，那線圈產生的感應磁場方向，是不是永遠都跟磁鐵的磁場方向相反？",
+    idea: "數穿過線圈的箭頭。變多，線圈做反方向箭頭；變少，線圈做同方向箭頭。口訣：增反減同。"
+  },
+  V01: {
+    title: "螞蟻只有兩段？蜘蛛為什麼不是昆蟲？", grade: "國小中年級・自然", style: "動畫角色劇", len: "70 秒",
+    q: "老師說昆蟲身體分頭、胸、腹三段，可是螞蟻我看起來只有兩段耶。而且蜘蛛也是小小的、也會爬，為什麼牠就不算昆蟲？",
+    idea: "把螞蟻拆成三塊：頭、胸、腹。6 隻腳都長在胸。蜘蛛只有兩塊，有 8 隻腳，所以不是昆蟲。"
+  }
+};
+const vid = document.getElementById('vid');
+const brief = document.getElementById('brief');
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function show(id, load) {
+  const c = CASES[id];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.id === id)));
+  brief.innerHTML =
+    '<div class="eyebrow">' + id + '・學生的問題</div>' +
+    '<h3>' + esc(c.title) + '</h3>' +
+    '<p class="q">' + esc(c.q) + '</p>' +
+    '<dl><dt>年級</dt><dd>' + c.grade + '</dd><dt>原片風格</dt><dd>' + c.style + '</dd></dl>' +
+    '<p class="idea"><b>一句話解釋：</b>' + esc(c.idea) + '</p>' +
+    '<div class="meta"><span class="chip ok">' + c.len + '</span><span class="chip ok">AI 標示 ✓</span><span class="chip ok">檢查通過</span></div>';
+  if (load) { vid.pause(); vid.poster = id + '.jpg'; vid.src = id + '.mp4'; vid.load(); }
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => show(b.dataset.id, true)));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  const ids = Object.keys(CASES);
+  const cur = ids.findIndex(i => document.getElementById('tab-' + i).getAttribute('aria-selected') === 'true');
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const n = ids[(cur + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
+    show(n, true); document.getElementById('tab-' + n).focus();
+  }
+});
+show('V11', false);
+</script>

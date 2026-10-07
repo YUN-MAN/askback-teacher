@@ -1,0 +1,26 @@
+# environments and downloads
+.venv/
+node_modules/
+tts_local/.venv/
+tts_local/BreezyVoice/
+tts_local/cosyvoice_ref/
+tts_local/whisper/
+tts_local/samples/
+tts_local/voices/.cache/
+G2PWModel/
+**/G2PWModel/
+__pycache__/
+# local scratch and derived source material (course videos stay out of the repo)
+cases/
+input/
+test/
+out/
+output/
+site_local/
+askback_site.zip
+work/*/look/
+remotion/public/*/jobs.json
+# the artifact copy of the page: its media are the same files as docs/
+site/*.mp4
+site/*.jpg
+/fonts/

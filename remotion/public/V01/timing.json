@@ -1,0 +1,87 @@
+{
+  "case_id": "V01",
+  "fps": 30,
+  "total_frames": 2111,
+  "beats": [
+    {
+      "id": "ask",
+      "speaker": "cat",
+      "text": "螞蟻只有兩段？蜘蛛為什麼不是昆蟲？",
+      "file": "beat_00.mp3",
+      "start": 0,
+      "frames": 292
+    },
+    {
+      "id": "plan",
+      "speaker": "frog",
+      "text": "用放大鏡，把螞蟻拆開來看！",
+      "file": "beat_01.mp3",
+      "start": 292,
+      "frames": 173
+    },
+    {
+      "id": "head",
+      "speaker": "frog",
+      "text": "第 1 段：頭（觸角、眼睛）",
+      "file": "beat_02.mp3",
+      "start": 465,
+      "frames": 113
+    },
+    {
+      "id": "chest",
+      "speaker": "frog",
+      "text": "第 2 段：胸（6 隻腳都長在這裡）",
+      "file": "beat_03.mp3",
+      "start": 578,
+      "frames": 180
+    },
+    {
+      "id": "belly",
+      "speaker": "frog",
+      "text": "第 3 段：腹｜細細的腰讓牠看起來像兩段",
+      "file": "beat_04.mp3",
+      "start": 758,
+      "frames": 210
+    },
+    {
+      "id": "count3",
+      "speaker": "cat",
+      "text": "1、2、3！螞蟻有三段！",
+      "file": "beat_05.mp3",
+      "start": 968,
+      "frames": 152
+    },
+    {
+      "id": "spider",
+      "speaker": "frog",
+      "text": "蜘蛛：頭胸部＋腹部＝只有 2 段",
+      "file": "beat_06.mp3",
+      "start": 1120,
+      "frames": 316
+    },
+    {
+      "id": "legs",
+      "speaker": "frog",
+      "text": "蜘蛛 8 隻腳，昆蟲 6 隻 → 蜘蛛不是昆蟲",
+      "file": "beat_07.mp3",
+      "start": 1436,
+      "frames": 207
+    },
+    {
+      "id": "rule",
+      "speaker": "frog",
+      "text": "判斷昆蟲：數身體是不是 3 段",
+      "file": "beat_08.mp3",
+      "start": 1643,
+      "frames": 236
+    },
+    {
+      "id": "back",
+      "speaker": "cat",
+      "text": "我懂了！回到影片！",
+      "file": "beat_09.mp3",
+      "start": 1879,
+      "frames": 196
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "case_id": "V11",
+  "fps": 30,
+  "total_frames": 1955,
+  "beats": [
+    {
+      "id": "hook",
+      "speaker": "teacher",
+      "text": "根號裡的數字，可以直接相加嗎？",
+      "file": "beat_00.mp3",
+      "start": 0,
+      "frames": 196
+    },
+    {
+      "id": "sq",
+      "speaker": "teacher",
+      "text": "√9：面積 9 的正方形，邊長 3｜√16：邊長 4",
+      "file": "beat_01.mp3",
+      "start": 196,
+      "frames": 244
+    },
+    {
+      "id": "line",
+      "speaker": "teacher",
+      "text": "兩條邊接起來：3＋4＝7",
+      "file": "beat_02.mp3",
+      "start": 440,
+      "frames": 136
+    },
+    {
+      "id": "big",
+      "speaker": "teacher",
+      "text": "面積合起來：9＋16＝25，邊長只有 5",
+      "file": "beat_03.mp3",
+      "start": 576,
+      "frames": 201
+    },
+    {
+      "id": "neq",
+      "speaker": "teacher",
+      "text": "7 ≠ 5 → 根號不能直接相加",
+      "file": "beat_04.mp3",
+      "start": 777,
+      "frames": 178
+    },
+    {
+      "id": "s18",
+      "speaker": "teacher",
+      "text": "18＝9×2，9＝3×3 → √18＝3√2",
+      "file": "beat_05.mp3",
+      "start": 955,
+      "frames": 306
+    },
+    {
+      "id": "s450",
+      "speaker": "teacher",
+      "text": "450＝225×2，225＝15×15 → √450＝15√2",
+      "file": "beat_06.mp3",
+      "start": 1261,
+      "frames": 212
+    },
+    {
+      "id": "apple",
+      "speaker": "teacher",
+      "text": "把 √2 當一顆蘋果：3 顆＋15 顆＝18 顆",
+      "file": "beat_07.mp3",
+      "start": 1473,
+      "frames": 237
+    },
+    {
+      "id": "back",
+      "speaker": "teacher",
+      "text": "答案 (D) 18√2｜回到影片！",
+      "file": "beat_08.mp3",
+      "start": 1710,
+      "frames": 209
+    }
+  ]
+}

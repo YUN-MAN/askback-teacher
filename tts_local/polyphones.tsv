@@ -1,0 +1,3 @@
+# word<TAB>replacement with [:bopomofo+tone] tags; applied before G2PW (longest first)
+# e.g.
+# 邊長	邊長[:ㄔㄤ2]

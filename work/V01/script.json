@@ -1,0 +1,77 @@
+{
+  "case_id": "V01",
+  "fps": 30,
+  "voices": {
+    "cat": "zh-TW-HsiaoYuNeural",
+    "frog": "zh-TW-YunJheNeural"
+  },
+  "beats": [
+    {
+      "id": "ask",
+      "speaker": "cat",
+      "rate": "+5%",
+      "text": "蛙蛙，螞蟻看起來只有兩段耶！蜘蛛也小小的、會爬，為什麼牠不是昆蟲？",
+      "caption": "螞蟻只有兩段？蜘蛛為什麼不是昆蟲？"
+    },
+    {
+      "id": "plan",
+      "speaker": "frog",
+      "text": "好問題！我們用放大鏡，把螞蟻拆開來看！",
+      "caption": "用放大鏡，把螞蟻拆開來看！"
+    },
+    {
+      "id": "head",
+      "speaker": "frog",
+      "text": "第一段是頭，有觸角和眼睛。",
+      "caption": "第 1 段：頭（觸角、眼睛）"
+    },
+    {
+      "id": "chest",
+      "speaker": "frog",
+      "text": "第二段是胸。數數看，六隻腳全都長在這裡！",
+      "caption": "第 2 段：胸（6 隻腳都長在這裡）"
+    },
+    {
+      "id": "belly",
+      "speaker": "frog",
+      "text": "第三段是腹。胸和腹中間有細細的腰，所以看起來像兩段。",
+      "caption": "第 3 段：腹｜細細的腰讓牠看起來像兩段"
+    },
+    {
+      "id": "count3",
+      "speaker": "cat",
+      "rate": "+5%",
+      "text": "一、二、三！螞蟻真的有三段！",
+      "caption": "1、2、3！螞蟻有三段！"
+    },
+    {
+      "id": "spider",
+      "speaker": "frog",
+      "text": "再看蜘蛛。牠的頭和胸黏[:ㄋㄧㄢ2]在一起，叫做頭胸部。加上腹部，只有兩段。",
+      "caption": "蜘蛛：頭胸部＋腹部＝只有 2 段"
+    },
+    {
+      "id": "legs",
+      "speaker": "frog",
+      "text": "而且蜘蛛有八隻腳，昆蟲只有六隻。所以蜘蛛不是昆蟲。",
+      "caption": "蜘蛛 8 隻腳，昆蟲 6 隻 → 蜘蛛不是昆蟲"
+    },
+    {
+      "id": "rule",
+      "speaker": "frog",
+      "text": "判斷昆蟲，要數身體是不是三段。不是看大小，也不是看會不會爬。",
+      "caption": "判斷昆蟲：數身體是不是 3 段"
+    },
+    {
+      "id": "back",
+      "speaker": "cat",
+      "rate": "+5%",
+      "text": "我懂了！回到影片，繼續當小偵探吧！",
+      "caption": "我懂了！回到影片！"
+    }
+  ],
+  "local_voices": {
+    "cat": "kitten_bright",
+    "frog": "teacher"
+  }
+}

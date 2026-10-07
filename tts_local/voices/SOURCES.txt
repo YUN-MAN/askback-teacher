@@ -1,0 +1,7 @@
+teacher.wav  <- github.com/mtkresearch/BreezyVoice @ d592c9d  data/example.wav  (repo license Apache-2.0; bundled example prompt, adult female, 16 kHz, 17.2 s)
+             transcript from BreezyVoice data/batch_files.csv
+kitten.wav   <- github.com/FunAudioLLM/CosyVoice @ 074ca6d  asset/zero_shot_prompt.wav  (repo license Apache-2.0; bundled zero-shot example prompt, young female, 24 kHz, 3.5 s)
+             transcript = CosyVoice README example "希望你以后能够做的比我还好呦。" converted to Traditional
+NOT used:    CosyVoice asset/cross_lingual_prompt.wav (English speech, appears to be a recording of a public figure -> identifiable person, excluded)
+Neither speaker is identified by the repos; both are shipped by the model authors as demo prompts.
+kitten_bright = kitten.wav prompt + post-filter voices/kitten_bright.fx (pitch +3 semitones, same tempo) for a more cartoonish kitten.
