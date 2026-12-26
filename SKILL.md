@@ -8,7 +8,7 @@ description: Turn a cut-off Junyi Academy lesson (prefix.mp4 + optional prefix.v
 You are the teacher. You read the case, write the lesson, and write one animated scene.
 Scripts do the rest (voice, render, checks). Follow the steps in order. Do not skip a check.
 
-**Final output:** `./output/answer.mp4` next to `input/` (render.sh copies it there).
+**Final output:** `output/answer.mp4` in the folder that contains `input/` (render.sh copies it there and prints the path).
 **Hard rules** (graded; `check.py` and `LessonFrame` enforce most of them):
 - 30–90 s long. Picture **and** voice.
 - Every frame shows 「AI 生成教學示範，非原講者本人」 (automatic via `LessonFrame`; never remove it).
@@ -20,7 +20,8 @@ Scripts do the rest (voice, render, checks). Follow the steps in order. Do not s
 
 ```bash
 cd <this repo>
-./setup.sh                 # Node 22 + Remotion + headless Chrome, Python venv, fonts
+./setup.sh                 # Node 22 + Remotion + headless Chrome, Python venv, fonts, ffmpeg if missing
+export PATH="$HOME/.local/bin:$PATH"   # setup.sh installs missing tools here; repeat in every new shell
 ./setup_local_tts.sh       # OPTIONAL, needs an NVIDIA GPU: human-sounding local voice (BreezyVoice)
 ```
 No API keys are needed. Without the GPU voice, `tts.py` uses edge-tts automatically.
@@ -80,7 +81,8 @@ Voice it and get the timing (re-run after every text change):
 ```bash
 .venv/bin/python pipeline/tts.py work/<ID>/script.json --out remotion/public/<ID>
 ```
-It fails if the total is outside 30–90 s. Shorten or extend beats, then re-run.
+If the voice service is down, wait a minute and rerun; `tts.py` already retries, switches to another zh-TW
+voice, and uses OpenAI speech when `OPENAI_API_KEY` is set. It fails if the total is outside 30–90 s. Shorten or extend beats, then re-run.
 **Verify pronunciation** (GPU voice): `cd tts_local && ../.venv/bin/python asr_check.py ../remotion/public/<ID>/beat_*.wav`.
 For any wrong line: rephrase it (best), or add bopomofo after a character (`黏[:ㄋㄧㄢ2]`), then
 `ASKBACK_TTS=breezy BEST_OF=4 RETAKE=5,8 .venv/bin/python pipeline/tts.py ...` to redo only beats 5 and 8.
@@ -124,6 +126,10 @@ Open the sheet image. Fix overlaps, clipped text and empty areas. Repeat until c
 ./render.sh <ID>                 # voice → render → keyframes → check → ./output/answer.mp4
 SKIP_TTS=1 ./render.sh <ID>      # after visual-only changes
 ```
+All commands in this file run from the repo folder. If the repo is not in the same folder as `input/`,
+run render from the folder that contains `input/` instead: `<repo>/render.sh <ID>`.
+Confirm that `output/answer.mp4` exists next to `input/` before you finish.
+
 `check.py` must print PASS. Then extract 3 frames and look at them once more:
 `ffmpeg -ss 20 -i output/<ID>.mp4 -frames:v 1 out/check.jpg`.
 

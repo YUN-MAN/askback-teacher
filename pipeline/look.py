@@ -61,6 +61,9 @@ else:
         return "\n".join(f"[{s.start:6.1f}] {s.text.strip()}" for s in segs if s.start < t)
 
     try:
+        import ctranslate2
+        if not ctranslate2.get_cuda_device_count():  # check first: avoids a 3 GB large-v3 download on CPU machines
+            raise RuntimeError("no CUDA device")
         transcript = asr("cuda", "large-v3", "float16")
     except Exception as e:  # no GPU / CUDA libs: slower but always works
         print(f"[look] GPU ASR unavailable ({e}); falling back to CPU small model")

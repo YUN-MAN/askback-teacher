@@ -16,12 +16,13 @@ in sync no matter how long the TTS takes to say each line.
 
 Backends, picked with ASKBACK_TTS:
   auto    (default) breezy if tts_local/ is installed and a GPU is visible, else edge
-  edge    public edge-tts zh-TW voices, no key
+  edge    public edge-tts zh-TW voices, no key; a voice that is down is replaced by another zh-TW voice
+  openai  OpenAI speech API (OPENAI_API_KEY); auto uses it only when every edge-tts voice is down
   breezy  local BreezyVoice on the GPU (tts_local/), more human; voices via "local_voices" in script.json
   local   any command in ASKBACK_LOCAL_TTS_CMD (TEXT, VOICE, OUT env vars)
 A missing voice is always a hard error, never a silent placeholder.
 """
-import argparse, asyncio, json, os, pathlib, shutil, subprocess, sys
+import argparse, asyncio, json, os, pathlib, shutil, subprocess, sys, tempfile, urllib.request
 
 DEFAULT_VOICES = {
     "teacher": "zh-TW-HsiaoChenNeural",
@@ -38,18 +39,44 @@ def ffprobe_seconds(path: pathlib.Path) -> float:
     return float(out.stdout.strip())
 
 
-async def edge(text: str, voice: str, rate: str, dst: pathlib.Path) -> None:
+async def edge(text: str, voice: str, rate: str, dst: pathlib.Path, tries: int = 7) -> None:
     import edge_tts
     err: Exception | str = "empty audio"
-    for attempt in range(4):
+    for attempt in range(tries):
         try:
             await edge_tts.Communicate(text, voice, rate=rate).save(str(dst))
             if dst.exists() and dst.stat().st_size > 1000:
                 return
         except Exception as e:  # network hiccups are common; retry
             err = e
-        await asyncio.sleep(1.5 * (attempt + 1))
+        if attempt < tries - 1:
+            await asyncio.sleep(min(20, 2 * 2 ** attempt))
     raise RuntimeError(f"edge-tts failed for {dst.name}: {err}")
+
+
+def pick_edge_voice(wanted: str, rate: str) -> str | None:
+    """Try the wanted voice, then the other zh-TW voices, so one speaker keeps one voice for the whole video."""
+    with tempfile.TemporaryDirectory() as d:
+        for voice in dict.fromkeys([wanted, *DEFAULT_VOICES.values()]):
+            try:
+                asyncio.run(edge("你好，我們來看看。", voice, rate, pathlib.Path(d) / "probe.mp3", tries=3))
+                if voice != wanted:
+                    print(f"[tts] WARNING: {wanted} is unavailable, using {voice}")
+                return voice
+            except RuntimeError as e:
+                print(f"[tts] {str(e)[:160]}")
+    return None
+
+
+def openai_tts(text: str, dst: pathlib.Path) -> None:
+    base = os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1"
+    body = {"model": os.environ.get("ASKBACK_OPENAI_TTS_MODEL", "gpt-4o-mini-tts"), "input": text,
+            "voice": os.environ.get("ASKBACK_OPENAI_TTS_VOICE", "nova"), "response_format": "mp3",
+            "instructions": "用台灣國語，像親切的老師，清楚自然地念。"}
+    req = urllib.request.Request(f"{base.rstrip('/')}/audio/speech", data=json.dumps(body).encode(), headers={
+        "Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        dst.write_bytes(resp.read())
 
 
 LOCAL = pathlib.Path(__file__).resolve().parent.parent / "tts_local"
@@ -95,7 +122,7 @@ def main() -> None:
 
     backend = os.environ.get("ASKBACK_TTS", "auto")
     if backend == "auto":  # the human-sounding local voice when it is installed and a GPU is present
-        gpu = shutil.which("nvidia-smi") and subprocess.run(["nvidia-smi", "-L"], capture_output=True).returncode == 0
+        gpu = shutil.which("nvidia-smi") and b"GPU " in subprocess.run(["nvidia-smi", "-L"], capture_output=True).stdout
         backend = "breezy" if gpu and (LOCAL / ".venv/bin/python").exists() else "edge"
         print(f"[tts] backend: {backend}")
     local_voices = {"teacher": "teacher", **spec.get("local_voices", {})}
@@ -105,13 +132,24 @@ def main() -> None:
         jobs = [{"text": b["text"], "voice": local_voices.get(b.get("speaker", "teacher"), "teacher"),
                  "out": out / f"beat_{i:02d}.wav"} for i, b in enumerate(spec["beats"]) if not retake or i in retake]
         local_batch(jobs, int(os.environ.get("BEST_OF", "3")))
+    if backend == "edge":
+        for sp in dict.fromkeys(b.get("speaker", "teacher") for b in spec["beats"]):
+            voices[sp] = pick_edge_voice(voices.get(sp, sp), a.rate)
+            if voices[sp] is None:
+                if not os.environ.get("OPENAI_API_KEY"):
+                    sys.exit("[tts] every edge-tts voice failed and OPENAI_API_KEY is not set: wait a minute and rerun")
+                print("[tts] edge-tts is down, using OpenAI speech")
+                backend = "openai"
+                break
     beats, cursor = [], 0
     for i, b in enumerate(spec["beats"]):
         speaker = b.get("speaker", "teacher")
         voice = voices.get(speaker, speaker)
-        dst = out / (f"beat_{i:02d}.mp3" if backend == "edge" else f"beat_{i:02d}.wav")
+        dst = out / (f"beat_{i:02d}.mp3" if backend in ("edge", "openai") else f"beat_{i:02d}.wav")
         if backend == "edge":
             asyncio.run(edge(b["text"], voice, b.get("rate", a.rate), dst))
+        elif backend == "openai":
+            openai_tts(b["text"], dst)
         elif backend == "local":
             local_tts(b["text"], voice, dst)
         frames = round((ffprobe_seconds(dst) + GAP_S) * fps)

@@ -11,12 +11,18 @@ command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | env UV_
 [ -d .venv ] || uv venv -p 3.11 .venv
 uv pip install -p .venv -q edge-tts pillow numpy faster-whisper
 # CUDA libraries for GPU Whisper (look.py falls back to CPU when there is no GPU)
-if command -v nvidia-smi >/dev/null && nvidia-smi -L >/dev/null 2>&1; then
+# nvidia-smi exits 0 even with "No devices found", so look for an actual GPU line
+if nvidia-smi -L 2>/dev/null | grep -q '^GPU '; then
   uv pip install -p .venv -q nvidia-cublas-cu12 'nvidia-cudnn-cu12==9.*'
 fi
 (cd remotion && npm ci --silent)
 [ -f remotion/public/fonts/NotoSansTC.ttf ] || curl -sSL -o remotion/public/fonts/NotoSansTC.ttf 'https://github.com/google/fonts/raw/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf'
 [ -f remotion/public/fonts/LXGWWenKaiTC.ttf ] || curl -sSL -o remotion/public/fonts/LXGWWenKaiTC.ttf 'https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.330/LXGWWenKaiTC-Regular.ttf'
-command -v ffmpeg >/dev/null || echo "WARNING: ffmpeg not found; install it (or: uv pip install imageio-ffmpeg and symlink its binary)"
+if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then   # static build, no root needed
+  T="$(mktemp -d)"
+  curl -fsSL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz | tar xJ -C "$T" --strip-components=1
+  install -m 755 "$T/ffmpeg" "$T/ffprobe" "$HOME/.local/bin/"; rm -rf "$T"
+fi
+ffmpeg -version >/dev/null && ffprobe -version >/dev/null
 (cd remotion && npx remotion browser ensure >/dev/null 2>&1 || true)   # headless Chrome for rendering
 echo "[setup] ok. Optional, more human voice on a GPU: ./setup_local_tts.sh"
