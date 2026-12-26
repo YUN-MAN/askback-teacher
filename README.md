@@ -12,7 +12,7 @@
 讀 [`SKILL.md`](SKILL.md)，照步驟做。助教只需要在 `input/` 的上一層說一句：
 
 ```
-請下載這個 repo：https://github.com/Jimmynycu/askback-skill ，完整讀過它的說明後，照它的做法為 input/ 裡的這一題產生補充教學影片。
+請下載這個 repo：https://github.com/YUN-MAN/askback-teacher ，完整讀過它的說明後，照它的做法為 input/ 裡的這一題產生補充教學影片。
 ```
 
 成品：`./output/answer.mp4`。
@@ -37,7 +37,7 @@
 需要：Linux、ffmpeg、git、網路。GPU 可有可無。
 
 ```bash
-git clone https://github.com/Jimmynycu/askback-skill && cd askback-skill
+git clone https://github.com/YUN-MAN/askback-teacher && cd askback-teacher
 ./setup.sh                      # 安裝 Node、Remotion、Python 套件、字型
 ./setup_local_tts.sh            # 選用：GPU 上的台灣口音語音（約 8 GB）
 
